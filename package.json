@@ -48,7 +48,7 @@
 		"promise"
 	],
 	"dependencies": {
-		"node.extend": "^2.0.3"
+		"node.extend": "^2.0.4"
 	},
 	"devDependencies": {
 		"@arethetypeswrong/cli": "^0.18.5",
