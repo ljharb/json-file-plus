@@ -20,7 +20,7 @@ const testContents = {
 
 /* eslint no-extra-parens: 0 */
 
-/** @typedef {Error & { errno: NODE_010_NOT_FOUND | NODE_011_NOT_FOUND | WINDOWS_NODE_7_NOT_FOUND }} FileNotFoundError */
+/** @typedef {Error & { errno: typeof NODE_010_NOT_FOUND | typeof NODE_011_NOT_FOUND | typeof WINDOWS_NODE_7_NOT_FOUND }} FileNotFoundError */
 
 const NODE_011_NOT_FOUND = /** @type {const} */ (-2);
 const NODE_010_NOT_FOUND = /** @type {const} */ (34);
@@ -105,9 +105,11 @@ test('format', async (t) => {
 	});
 });
 
+/** @import TestJSON from './test.json' */
+
 test('#get(): file.data', async (st) => {
 	const file = await jsonFile(testFilename);
-	/** @typedef {Omit<typeof file, 'data'> & { data: import('./test.json') }} TestData */
+	/** @typedef {Omit<typeof file, 'data'> & { data: typeof TestJSON }} TestData */
 
 	st.deepEqual(file.data, testContents, 'file.data matches expected');
 
@@ -180,7 +182,7 @@ test('#remove()', (st) => {
 
 test('#set()', async (t) => {
 	const file = await jsonFile(testFilename);
-	/** @typedef {Omit<typeof file, 'data'> & { data: import('./test.json') & { foobar?: unknown } }} TestData */
+	/** @typedef {Omit<typeof file, 'data'> & { data: typeof TestJSON & { foobar?: unknown } }} TestData */
 
 	t.equal(undefined, /** @type {TestData} */ (file).data.foobar, 'foo starts undefined');
 	const data = {

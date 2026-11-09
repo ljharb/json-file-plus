@@ -54,7 +54,7 @@
 		"@arethetypeswrong/cli": "^0.18.2",
 		"@ljharb/eslint-config": "^22.2.0",
 		"@ljharb/tsconfig": "^0.3.2",
-		"@types/tape": "^5.8.1",
+		"@types/node": "^26.6.6",
 		"c8": "^9.1.0",
 		"es-value-fixtures": "^1.7.1",
 		"eslint": "^9.39.4",
