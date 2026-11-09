@@ -59,6 +59,10 @@ jsonFile(filename).then((file) => {
 });
 ```
 
+## Line endings
+When a file is read, its line ending style is detected, and the file is always written back with a single, consistent line ending style.
+If the file contains more CRLF (`\r\n`) line breaks than lone LF (`\n`) line breaks, every line break is written as CRLF; otherwise (including files with no line breaks, and ties), every line break is written as LF.
+
 ## Tests
 Simply run `npm test` in the repo
 

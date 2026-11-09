@@ -1,4 +1,11 @@
 import path from 'path';
+import os from 'os';
+import {
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'fs';
 import { fileURLToPath } from 'url';
 
 import test from 'tape';
@@ -326,4 +333,141 @@ test('#stringify()', async (t) => {
 		st.ok(str.endsWith('\n'), 'ends with single newline when trailing is false');
 		st.notOk(str.endsWith('\n\n'), 'does not end with double newline');
 	});
+});
+
+/** @type {(str: string) => string} */
+function toCRLF(str) {
+	return str.replace(/\n/g, '\r\n');
+}
+
+/** @type {(str: string) => boolean} */
+function hasLoneLF(str) {
+	return (/(?:^|[^\r])\n/).test(str);
+}
+
+/** @type {(str: string) => boolean} */
+function hasCR(str) {
+	return str.indexOf('\r') > -1;
+}
+
+test('line endings', (t) => {
+	const lfTabs = readFileSync(testFilename, 'utf8');
+	const lfSpaces = `${JSON.stringify(testContents, null, 2)}\n`;
+
+	t.test('LF files are unchanged', (st) => {
+		st.equal(new JSONData(lfTabs).stringify(), lfTabs, 'tab-indented LF file with trailing newline round-trips byte-identically');
+		st.equal(new JSONData(lfSpaces).stringify(), lfSpaces, '2-space LF file round-trips byte-identically');
+
+		const data = new JSONData(lfTabs);
+		data.set({ added: { list: [1, 2] } });
+		st.notOk(hasCR(data.stringify()), 'LF file with added keys contains no CR');
+
+		st.end();
+	});
+
+	t.test('CRLF files round-trip with CRLF everywhere', (st) => {
+		const crlfTabs = toCRLF(lfTabs);
+		const tabsData = new JSONData(crlfTabs);
+		st.equal(tabsData.format.indent, '\t', 'reads tabs from CRLF file');
+		st.equal(tabsData.format.trailing, true, 'reads CRLF trailing newline');
+		st.equal(tabsData.stringify(), crlfTabs, 'tab-indented CRLF file with trailing newline round-trips byte-identically');
+
+		const crlfSpaces = toCRLF(lfSpaces);
+		const spacesData = new JSONData(crlfSpaces);
+		st.equal(spacesData.format.indent, '  ', 'reads 2 spaces from CRLF file');
+		st.equal(spacesData.format.trailing, false, 'reads no extra trailing newline from CRLF file');
+		st.equal(spacesData.stringify(), crlfSpaces, '2-space CRLF file round-trips byte-identically');
+
+		[tabsData, spacesData].forEach((data) => {
+			data.set({
+				added: {
+					list: [1, 2],
+					nested: { deep: 'line\nbreak\r\nin a string' },
+				},
+				arr: [4, 5, 6, 7],
+			});
+			const str = data.stringify();
+			st.notOk(hasLoneLF(str), `CRLF file (indent ${JSON.stringify(data.format.indent)}) with added keys and array items has no lone LF`);
+			st.notOk((/\r\r/).test(str), `CRLF file (indent ${JSON.stringify(data.format.indent)}) with added keys and array items has no doubled CR`);
+			st.equal(str, toCRLF(`${JSON.stringify(data.data, null, data.format.indent)}\n${data.format.trailing ? '\n' : ''}`), 'output is the LF output with every line break as CRLF');
+			st.deepEqual(JSON.parse(str), data.data, 'output parses to the data');
+		});
+
+		st.end();
+	});
+
+	t.test('CRLF without a trailing newline', (st) => {
+		const raw = toCRLF(JSON.stringify({ a: [1, 2] }, null, '\t'));
+		const data = new JSONData(raw);
+
+		st.equal(data.format.trailing, false, 'reads no trailing newline');
+		st.equal(data.stringify(), `${raw}\r\n`, 'adds a single CRLF final newline');
+
+		st.end();
+	});
+
+	t.test('mixed line endings are written with one consistent style', (st) => {
+		const mostlyCRLF = '{\r\n\t"a": 1,\n\t"b": 2,\r\n\t"c": 3\r\n}\n';
+		const mostlyCRLFOutput = new JSONData(mostlyCRLF).stringify();
+		st.equal(mostlyCRLFOutput, '{\r\n\t"a": 1,\r\n\t"b": 2,\r\n\t"c": 3\r\n}\r\n', 'more CRLF than LF: all CRLF');
+
+		const mostlyLF = '{\n\t"a": 1,\r\n\t"b": 2,\n\t"c": 3\n}\r\n';
+		st.equal(new JSONData(mostlyLF).stringify(), '{\n\t"a": 1,\n\t"b": 2,\n\t"c": 3\n}\n', 'more LF than CRLF: all LF');
+
+		const tie = '{\r\n\t"a": 1\n}';
+		st.equal(new JSONData(tie).stringify(), '{\n\t"a": 1\n}\n', 'equal CRLF and LF: all LF');
+
+		st.end();
+	});
+
+	t.test('no line breaks', (st) => {
+		const raw = JSON.stringify(testContents);
+		const data = new JSONData(raw);
+
+		st.equal(data.stringify(), `${JSON.stringify(testContents, null, 2)}\n`, 'uses LF, as before');
+
+		st.end();
+	});
+
+	t.test('receivers that are not a JSONData', (st) => {
+		const data = new JSONData(lfTabs);
+
+		st.throws(() => new Proxy(data, {}).stringify(), TypeError, 'a Proxy for an instance throws');
+		st.throws(() => JSONData.prototype.stringify.call({ data: data.data, format: data.format }), TypeError, 'a borrowed method on a plain object throws');
+
+		st.end();
+	});
+
+	t.test('saving files', async (st) => {
+		const dir = mkdtempSync(path.join(os.tmpdir(), 'json-file-plus-'));
+		st.teardown(() => { rmSync(dir, { force: true, recursive: true }); });
+
+		const crlfFilename = path.join(dir, 'crlf.json');
+		const crlfTabs = toCRLF(lfTabs);
+		writeFileSync(crlfFilename, crlfTabs);
+
+		const file = await jsonFile(crlfFilename);
+		await file.save();
+		st.equal(readFileSync(crlfFilename, 'utf8'), crlfTabs, 'save: unchanged CRLF file is byte-identical');
+
+		file.set({ added: { list: [1, 2] } });
+		await file.save();
+		const saved = readFileSync(crlfFilename, 'utf8');
+		st.notOk(hasLoneLF(saved), 'save: CRLF file with added keys has no lone LF');
+
+		const syncFile = sync(crlfFilename);
+		syncFile.set({ another: [true] });
+		syncFile.saveSync();
+		const syncSaved = readFileSync(crlfFilename, 'utf8');
+		st.notOk(hasLoneLF(syncSaved), 'saveSync: CRLF file with added keys has no lone LF');
+		st.deepEqual(JSON.parse(syncSaved), syncFile.data, 'saveSync: saved data is correct');
+
+		const lfFilename = path.join(dir, 'lf.json');
+		writeFileSync(lfFilename, lfTabs);
+		const lfFile = sync(lfFilename);
+		lfFile.saveSync();
+		st.equal(readFileSync(lfFilename, 'utf8'), lfTabs, 'saveSync: LF file is byte-identical');
+	});
+
+	t.end();
 });
