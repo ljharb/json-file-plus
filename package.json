@@ -33,7 +33,9 @@
 		"pretest": "npm run lint",
 		"test": "npm run tests-only",
 		"tests-only": "c8 tape 'test/**/*.mjs'",
-		"posttest": "npx npm@\">= 10.2\" audit --production"
+		"posttest": "npx npm@\">= 10.2\" audit --production",
+		"version": "auto-changelog && git add CHANGELOG.md",
+		"postversion": "auto-changelog && git add CHANGELOG.md && git commit --no-edit --amend && git tag -f \"v$(node -e \"console.log(require('./package.json').version)\")\""
 	},
 	"repository": {
 		"type": "git",
@@ -55,6 +57,7 @@
 		"@ljharb/eslint-config": "^22.2.5",
 		"@ljharb/tsconfig": "^0.3.2",
 		"@types/node": "^26.6.6",
+		"auto-changelog": "^2.7.0",
 		"c8": "^9.1.0",
 		"es-value-fixtures": "^1.7.1",
 		"eslint": "^10.14.0",
@@ -79,5 +82,14 @@
 			"test",
 			"tsconfig.json"
 		]
+	},
+	"auto-changelog": {
+		"output": "CHANGELOG.md",
+		"template": "keepachangelog",
+		"unreleased": false,
+		"commitLimit": false,
+		"backfillLimit": false,
+		"hideCredit": true,
+		"startingVersion": "4.0.2"
 	}
 }
