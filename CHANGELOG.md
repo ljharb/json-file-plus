@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [v4.0.2](https://github.com/ljharb/json-file-plus/compare/v4.0.1...v4.0.2) - 2026-11-09
+
+### Commits
+
+- [Fix] preserve CRLF line endings [`3fb196a`](https://github.com/ljharb/json-file-plus/commit/3fb196a3201d061d77869e50ea6fbc44c4e88580)
+- [Tests] increase coverage [`e0e980c`](https://github.com/ljharb/json-file-plus/commit/e0e980c77ac391bae737627d1d71794b9417d289)
+- [meta] add `auto-changelog` [`fe9c2f6`](https://github.com/ljharb/json-file-plus/commit/fe9c2f60ddb6c026806136e8620316fc4cd273d3)
+- [meta] stop tracking .npmignore [`8de195d`](https://github.com/ljharb/json-file-plus/commit/8de195dadd58e15fdf9241b0d33eac268833f925)
+- [Dev Deps] update `@arethetypeswrong/cli`, `@ljharb/eslint-config`, `eslint`, `evalmd`, `hasown`, `npmignore`, `tape` [`1d00661`](https://github.com/ljharb/json-file-plus/commit/1d00661ffc365caec51b1168fbfd9fcf49acb506)
+- [types] fix an error TS v6 ignores but v7 fails on [`ad01299`](https://github.com/ljharb/json-file-plus/commit/ad012994b70ee27f33dcd902db91d0fd45777a4d)
+- [Dev Deps] update `@ljharb/eslint-config`, `eslint`, `npmignore` [`454dc31`](https://github.com/ljharb/json-file-plus/commit/454dc312d11f4c76c170753459d4d06cf794d9a0)
+- [actions] update workflows [`d686e65`](https://github.com/ljharb/json-file-plus/commit/d686e650ea7fecb0a4c367fa46f13afbc130b11c)
+- [Deps] update `node.extend` [`eb27465`](https://github.com/ljharb/json-file-plus/commit/eb274651d011ca26a427475050c90c0c58ff4857)
+- [actions] set least-privilege `cache-mode` [`d882551`](https://github.com/ljharb/json-file-plus/commit/d88255122b71bd93ceb55d1165919d9ec26280f9)
+- [readme] replace runkit CI badge with shields.io check-runs badge [`d8f185a`](https://github.com/ljharb/json-file-plus/commit/d8f185a30eb67022b9d7797f8ba7bd622facd76f)
+
 <!-- auto-changelog-above -->
 
 [4.0.1](https://github.com/ljharb/json-file-plus/releases/tag/v4.0.1) / 2025-12-17
